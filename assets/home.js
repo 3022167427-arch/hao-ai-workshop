@@ -5,22 +5,163 @@ const films=[
  ['store','隐岚茶室','空间影像','16','从门口的灯笼到桌前的茶汤，让视线沿着木纹与暖光，走进一间雨中的茶室。']
 ]
 const $=s=>document.querySelector(s)
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 if($('#cards')){
- films.forEach(([id,name,kind,time],i)=>{
- const a=document.createElement('a')
- a.href='works/?film='+id
- a.innerHTML='<div class="still"><img loading="lazy" src="assets/portfolio/'+id+'.jpg" alt=""><span>▶　00:'+time+'</span></div><div class="line"><strong>'+name+'</strong><span>'+kind+' ↗</span></div>'
- $('#cards').append(a)
+ const show=$('#show'), track=$('#track'), screen=$('#screen'), video=screen.querySelector('video')
+ const slides=[...films]
+ slides.splice(1,0,['comics','小院放映室','敏煨记 · 委托作品',''])
+ const poster=id=>id==='comics'?'comics/media/A01.webp':'assets/portfolio/'+id+'.jpg'
+ const url=id=>id==='comics'?'comics/':'works/?film='+id
+ let index=0, drag, scrubbing=false, moved=false, lastWheel=0
+ for(const [id,name] of slides){
+  if(id!=='brand-reel'){
+   const layer=document.createElement('div')
+   layer.className='scene'
+   layer.innerHTML='<img draggable="false" alt="" src="'+poster(id)+'">'
+   $('#scenes').append(layer)
+  }
+  const thumb=new Image()
+  thumb.src=poster(id);thumb.alt='';thumb.draggable=false
+  $('#peek').append(thumb)
+ }
+ const scenes=[...$('#scenes').children], thumbs=[...$('#peek').children]
+ function select(i){
+  const old=index
+  index=(i+slides.length)%slides.length
+  const [id,name,type,time]=slides[index]
+  scenes.forEach((s,n)=>{
+   s.style.removeProperty('opacity')
+   s.classList.toggle('live',n===index)
+   thumbs[n].classList.toggle('live',n===index)
+  })
+  $('#num').textContent=String(index+1).padStart(2,'0')
+  $('#meta').textContent=type+(time?'　 /　 00:'+time:'')
+  $('h1').textContent=name
+  $('#open').href=url(id)
+  $('#open').setAttribute('aria-label',(id==='comics'?'进入':'播放')+name)
+  track.style.setProperty('--progress',index*100+'%')
+  track.setAttribute('aria-valuenow',index+1)
+  track.setAttribute('aria-valuetext',name)
+  if(!reduce&&old!==index&&!scrubbing)$('.details>div').animate?.([{opacity:.4,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:320})
+ }
+ select(0);$('#scenes').classList.add('ready')
+ $('#back').onclick=()=>select(index-1)
+ $('#forward').onclick=()=>select(index+1)
+ document.addEventListener('keydown',e=>{
+  if(screen.open||show.getBoundingClientRect().bottom<50)return
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();select(index+(e.key==='ArrowRight'?1:-1))}
+  if(e.target===track&&['Home','End'].includes(e.key)){e.preventDefault();select(e.key==='Home'?0:slides.length-1)}
  })
- const v=$('#loop'),motion=$('#motion')
- let auto=!matchMedia('(prefers-reduced-motion: reduce)').matches&&!navigator.connection?.saveData
- const update=()=>{if(auto&&!document.hidden&&v.getBoundingClientRect().bottom>0)v.play().catch(()=>{});else v.pause()}
- v.onplay=()=>{motion.textContent='Ⅱ';motion.setAttribute('aria-label','暂停动态封面')}
- v.onpause=()=>{motion.textContent='▶';motion.setAttribute('aria-label','播放动态封面')}
- motion.onclick=()=>{auto=v.paused;update()}
- document.addEventListener('visibilitychange',update)
- if(window.IntersectionObserver)new IntersectionObserver(update).observe(v)
- update()
+ function scrub(e){
+  const rect=track.getBoundingClientRect()
+  const fraction=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width))
+  const target=Math.min(slides.length-1,Math.floor(fraction*slides.length))
+  if(target!==index)select(target)
+  track.style.setProperty('--progress',fraction*(slides.length-1)*100+'%')
+ }
+ track.onpointerdown=e=>{
+  e.stopPropagation()
+  scrubbing=true;track.setPointerCapture(e.pointerId);track.classList.add('moving');scrub(e)
+ }
+ track.onpointermove=e=>{if(scrubbing)scrub(e)}
+ track.onlostpointercapture=()=>{scrubbing=false;track.classList.remove('moving');select(index)}
+ function parallax(x,y){
+  if(reduce||index!==0||scrollY>innerHeight)return
+  show.style.setProperty('--tx',x*17+'px')
+  show.style.setProperty('--ty',y*11+'px')
+ }
+ show.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0||e.target.closest('a,button,#track'))return
+  moved=false;drag={x:e.clientX,y:e.clientY,t:performance.now()}
+  show.setPointerCapture(e.pointerId)
+ }
+ show.onpointermove=e=>{
+  if(!drag){
+   if(e.pointerType==='mouse')parallax(2*e.clientX/innerWidth-1,2*e.clientY/innerHeight-1)
+   return
+  }
+  const delta=drag.x-e.clientX
+  if(Math.abs(delta)<6&&!moved)return
+  moved=true
+  show.classList.add('dragging')
+  const r=Math.min(.97,Math.abs(delta)/Math.min(420,innerWidth*.65))
+  const dest=(index+Math.sign(delta)+slides.length)%slides.length
+  if(!reduce)scenes.forEach((s,n)=>s.style.opacity=n===index?1-r:n===dest?r:0)
+ }
+ show.onpointerup=e=>{
+  if(!drag)return
+  const dx=drag.x-e.clientX,dy=drag.y-e.clientY
+  const shift=Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>((performance.now()-drag.t)<250?25:55)
+  drag=null;show.classList.remove('dragging');select(index+(shift?Math.sign(dx):0))
+ }
+ show.onpointercancel=()=>{drag=null;show.classList.remove('dragging');select(index)}
+ show.onpointerleave=()=>parallax(0,0)
+ show.addEventListener('wheel',e=>{
+  if(e.ctrlKey||screen.open)return
+  if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){
+   e.preventDefault()
+   if(Math.abs(e.deltaX)>12&&performance.now()-lastWheel>600){select(index+Math.sign(e.deltaX));lastWheel=performance.now()}
+  }
+ },{passive:false})
+ window.addEventListener('scroll',()=>{
+  if(!reduce&&scrollY<innerHeight)$('#scenes').style.transform='translateY('+scrollY*.18+'px)'
+ },{passive:true})
+ const tilt=$('#tilt')
+ if(!reduce&&window.DeviceOrientationEvent&&matchMedia('(pointer:coarse)').matches){
+  tilt.hidden=false
+  let neutral=null,enabled=false
+  const limit=a=>Math.max(-1,Math.min(1,a/14))
+  function motion(e){
+   if(e.beta==null||e.gamma==null)return
+   neutral??=[e.gamma,e.beta]
+   parallax(limit(e.gamma-neutral[0]),limit(e.beta-neutral[1]))
+  }
+  tilt.onclick=async()=>{
+   if(enabled){window.removeEventListener('deviceorientation',motion);neutral=null;parallax(0,0);enabled=false;tilt.textContent='开启倾斜视差';return}
+   try{
+    if(DeviceOrientationEvent.requestPermission&&await DeviceOrientationEvent.requestPermission()!=='granted')throw Error()
+    window.addEventListener('deviceorientation',motion);enabled=true;tilt.textContent='关闭倾斜视差'
+   }catch{tilt.textContent='未开启视差'}
+  }
+ }
+ if(!reduce&&matchMedia('(hover:hover)').matches){
+  const a=$('#open')
+  a.onpointermove=e=>{const r=a.getBoundingClientRect();a.style.transform='translate('+(e.clientX-r.left-r.width/2)*.28+'px,'+(e.clientY-r.top-r.height/2)*.28+'px)'}
+  a.onpointerleave=()=>a.style.transform=''
+ }
+ function project(id){
+  if(id==='comics')return
+  const film=films.find(f=>f[0]===id)
+  video.poster=poster(film?id:'brand-reel')
+  video.src='assets/portfolio/'+id+'.mp4'
+  $('.legend strong').textContent=film?film[1]:'常铭传媒 · 作品混剪'
+  $('.legend a').hidden=!film;$('.legend a').href=url(id)
+  screen.showModal()
+  if(!reduce)video.animate?.([{transform:'scale(.87)',opacity:.3},{transform:'scale(1)',opacity:1}],{duration:410,easing:'cubic-bezier(.17,.85,.27,1)'})
+  video.play().catch(()=>{})
+ }
+ $('#open').onclick=e=>{if(index!==1&&!e.ctrlKey&&!e.metaKey){e.preventDefault();project(slides[index][0])}}
+ $('#reel').onclick=()=>project('reel')
+ $('#exit').onclick=()=>screen.close()
+ screen.onclick=e=>{if(e.target===screen)screen.close()}
+ screen.onclose=()=>{video.pause();video.removeAttribute('src');video.load()}
+ for(const [id,name,kind,time] of films){
+  const a=document.createElement('a')
+  a.className='entry';a.href=url(id)
+  a.innerHTML='<img loading="lazy" src="'+poster(id)+'" alt=""><div><small>'+kind+'　 /　 自主样片</small><h3>'+name+'</h3></div><span>00:'+time+'</span><b>↗</b>'
+  if(!reduce&&matchMedia('(hover:hover)').matches&&!navigator.connection?.saveData){
+   let timer
+   a.onpointerenter=()=>{timer=setTimeout(()=>{
+    const preview=document.createElement('video')
+    preview.loop=true;preview.muted=true;preview.playsInline=true
+    preview.src='assets/portfolio/'+id+'.mp4';a.append(preview)
+    preview.onplaying=()=>{if(preview.isConnected)a.classList.add('preview')}
+    preview.play().catch(()=>{})
+   },240)}
+   a.onpointerleave=()=>{clearTimeout(timer);a.classList.remove('preview');a.querySelector('video')?.remove()}
+  }
+  $('#cards').append(a)
+ }
 }else{
  const i=Math.max(0,films.findIndex(f=>f[0]===new URLSearchParams(location.search).get('film')))
  const [id,name,kind,time,story]=films[i]

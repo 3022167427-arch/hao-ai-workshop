@@ -1,30 +1,59 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>常铭传媒 CHANGMING · 商业影像与 AI 漫剧</title>
 <meta name="description" content="常铭传媒影像作品集。观看敏煨记系列漫剧、产品与空间影像、AI 视觉实验。">
 <meta property="og:image" content="https://hao.is-a.dev/assets/portfolio/hero.jpg">
-<meta name="theme-color" content="#10100f"><link rel="icon" href="assets/portfolio/mark.png"><link rel="stylesheet" href="assets/home.css"></head>
+<meta name="theme-color" content="#0b0c0e">
+<link rel="icon" href="assets/portfolio/mark.png">
+<link rel="preload" as="image" href="assets/cinematic/whale.webp">
+<link rel="stylesheet" href="assets/home.css?v=cin1">
+</head>
 <body>
-<header><a class="logo" href="./"><img src="assets/portfolio/mark.png" alt="">常铭传媒</a>
-<nav><a href="#works">作品</a><a href="comics/">放映室</a><a href="#contact">合作 ↗</a></nav></header>
+<header>
+<a class="logo" href="./"><img src="assets/portfolio/mark.png" alt="">常铭传媒</a>
+<nav><a href="#works">作品</a><a href="comics/">放映室</a><a href="#contact">合作 ↗</a></nav>
+</header>
 <main>
-<section class="hero">
-<div class="scene"><video id="loop" muted playsinline loop preload="none" poster="assets/portfolio/hero.jpg" src="assets/portfolio/reel.mp4"></video><button id="motion" aria-label="播放动态封面">▶</button></div>
-<div class="heroText"><small><i></i> CHANGMING　/　FILM STUDIO</small>
-<h1>常铭传媒<span>.</span></h1>
-<p>商业影像　 /　 AI 漫剧　 /　 视觉实验</p>
-<div class="actions"><a class="pill" href="comics/">进入放映室　▶</a><a href="#works">精选作品　↓</a></div></div>
+<section id="show" aria-label="精选作品，左右滑动切换">
+<div id="scenes" aria-hidden="true">
+<div class="scene ocean">
+<svg class="word" viewBox="0 0 641 110" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="16">
+<defs>
+<path id="N" d="M9 108V10H12L50 100H53V2"/>
+<path id="G" d="M53 37V32Q53 9 31 9T9 32V78Q9 101 31 101T53 78V62H31"/>
+</defs>
+<path d="M53 40V32Q53 9 31 9T9 32V78Q9 101 31 101T53 78V70"/>
+<path d="M82 2V108M82 54H126M126 2V108"/>
+<path d="M148 109L169 10H180L201 109M154 80H195"/>
+<use href="#N" x="213"/><use href="#G" x="287"/>
+<path d="M370 108V10H373L396 89H398L421 10H424V108"/>
+<path d="M453 2V108"/><use href="#N" x="473"/><use href="#G" x="547"/>
+<path stroke="#cb693e" stroke-width="0" fill="#d37c51" d="M621 91h17v17h-17z"/>
+</svg>
+<div class="swim"><img src="assets/cinematic/whale.webp" alt="" fetchpriority="high" draggable="false"></div>
+</div>
+</div>
+<div class="console">
+<div class="details"><div aria-live="polite"><small id="meta">视觉实验　 /　 00:24</small><h1>常铭视觉实验</h1></div>
+<a href="works/?film=brand-reel" class="play" id="open" aria-label="播放常铭视觉实验"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 3L22 12 6 21Z"/></svg></a></div>
+<div class="scrub"><span id="num">01</span><div id="track" role="slider" tabindex="0" aria-label="拖动选择影片" aria-valuemin="1" aria-valuemax="5"><div id="bar"></div><div id="peek"></div></div><span>05</span></div>
+<div class="tools"><a href="#works">全部作品　↓</a><button id="tilt" hidden>开启倾斜视差</button><div><button id="back" aria-label="上一部">←</button><button id="forward" aria-label="下一部">→</button></div></div>
+</div>
 </section>
-<section class="commission" id="works">
-<div class="line"><small>01　/　CLIENT SERIES</small><span>委托作品</span></div>
-<a href="comics/" class="cinema"><div><small>敏煨记　 ·　 AI 漫剧</small><h2>小院放映室</h2><p>外星人来打工，黄桃当上了总监。<br>同一座柴火小院，四种叙事视角。</p><b>看全部剧集　↗</b></div>
-<div class="frames"><img alt="外星人老七" src="comics/media/A01.webp"><img alt="感情反转" src="comics/media/B01.webp"><img alt="黄桃巡院" src="comics/media/C01.webp"><img alt="敏姐小院" src="comics/media/D01.webp"></div></a>
+<section id="works">
+<div class="sectionTitle"><h2>作品选集</h2><button id="reel">▶　播放混剪</button></div>
+<a class="entry" href="comics/"><img alt="" src="comics/media/A01.webp" loading="lazy"><div><small>敏煨记　/　委托作品</small><h3>小院放映室</h3></div><span>AI 漫剧　·　四个系列</span><b>↗</b></a>
+<div id="cards"></div>
 </section>
-<section class="gallery"><div class="line"><small>02　/　SELECTED FILMS</small><span>自主创作样片</span></div>
-<h2>影像选集</h2><div id="cards"></div></section>
 </main>
-<footer id="contact"><small>03　/　CONTACT</small><h2>聊聊你的下一部片子<span>.</span></h2>
-<p>复制下方提纲，填好后发给与你对接的常铭团队成员。</p>
+<footer id="contact"><small>常铭传媒　 /　 项目合作</small><h2>聊聊你的下一部片子。</h2>
+<p>从一个想法开始。把需求发给与你对接的常铭团队成员。</p>
 <button class="pill" id="brief">复制项目需求模板　↗</button>
 <div class="line"><span>© 常铭传媒　CHANGMING</span><a href="#">回到顶部 ↑</a></div></footer>
-<script src="assets/home.js"></script></body></html>
+<dialog id="screen" aria-label="作品播放"><button id="exit" aria-label="关闭播放">×</button><video controls playsinline preload="none"></video>
+<div class="legend"><strong></strong><a href="works/">作品详情　↗</a></div></dialog>
+<script src="assets/home.js?v=cin1"></script>
+</body></html>
