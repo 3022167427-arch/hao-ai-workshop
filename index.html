@@ -8,8 +8,9 @@
 <meta property="og:image" content="https://hao.is-a.dev/assets/portfolio/hero.jpg">
 <meta name="theme-color" content="#0b0c0e">
 <link rel="icon" href="assets/portfolio/mark.png">
-<link rel="preload" as="image" href="assets/cinematic/whale.webp">
-<link rel="stylesheet" href="assets/home.css?v=cin1">
+<link rel="preload" as="image" href="assets/cinematic/whale-800.webp" media="(max-width: 720px)" fetchpriority="high">
+<link rel="preload" as="image" href="assets/cinematic/whale-1200.webp" media="(min-width: 721px)" fetchpriority="high">
+<link rel="stylesheet" href="assets/home.css?v=sea2">
 </head>
 <body>
 <header>
@@ -33,19 +34,29 @@
 <path d="M453 2V108"/><use href="#N" x="473"/><use href="#G" x="547"/>
 <path stroke="#cb693e" stroke-width="0" fill="#d37c51" d="M621 91h17v17h-17z"/>
 </svg>
-<div class="swim"><img src="assets/cinematic/whale.webp" alt="" fetchpriority="high" draggable="false"></div>
+<div class="haze"></div>
+<div class="swim">
+ <div class="float">
+  <div class="body"><picture><source media="(max-width: 720px)" srcset="assets/cinematic/whale-800.webp"><img src="assets/cinematic/whale-1200.webp" fetchpriority="high" alt="" width="1200" height="600" draggable="false"></picture></div>
+  <div class="bend">
+   <div class="peduncle"><picture><source media="(max-width: 720px)" srcset="assets/cinematic/whale-800.webp"><img src="assets/cinematic/whale-1200.webp" fetchpriority="high" alt="" width="1200" height="600" draggable="false"></picture></div>
+   <div class="fluke"><picture><source media="(max-width: 720px)" srcset="assets/cinematic/whale-800.webp"><img src="assets/cinematic/whale-1200.webp" fetchpriority="high" alt="" width="1200" height="600" draggable="false"></picture></div>
+  </div>
+ </div>
+</div>
+<div class="dust"></div>
 </div>
 </div>
 <div class="console">
 <div class="details"><div aria-live="polite"><small id="meta">视觉实验　 /　 00:24</small><h1>常铭视觉实验</h1></div>
-<a href="works/?film=brand-reel" class="play" id="open" aria-label="播放常铭视觉实验"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 3L22 12 6 21Z"/></svg></a></div>
+<a href="works/?film=brand-reel" class="play" id="open" aria-label="查看常铭视觉实验"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M5 19L19 5M6 5H19V18" stroke="currentColor" stroke-width="1.8" fill="none"/></svg></a></div>
 <div class="scrub"><span id="num">01</span><div id="track" role="slider" tabindex="0" aria-label="拖动选择影片" aria-valuemin="1" aria-valuemax="5"><div id="bar"></div><div id="peek"></div></div><span>05</span></div>
 <div class="tools"><a href="#works">全部作品　↓</a><button id="tilt" hidden>开启倾斜视差</button><div><button id="back" aria-label="上一部">←</button><button id="forward" aria-label="下一部">→</button></div></div>
 </div>
 </section>
 <section id="works">
-<div class="sectionTitle"><h2>作品选集</h2><button id="reel">▶　播放混剪</button></div>
-<a class="entry" href="comics/"><img alt="" src="comics/media/A01.webp" loading="lazy"><div><small>敏煨记　/　委托作品</small><h3>小院放映室</h3></div><span>AI 漫剧　·　四个系列</span><b>↗</b></a>
+<div class="sectionTitle"><h2>作品选集</h2><a href="comics/">进入放映室 ↗</a></div>
+<a class="entry" href="comics/"><img alt="" data-cover="assets/cinematic/thumb-A01.webp" loading="lazy"><div><small>敏煨记　/　委托作品</small><h3>小院放映室</h3></div><span>AI 漫剧　·　四个系列</span><b>↗</b></a>
 <div id="cards"></div>
 </section>
 </main>
@@ -53,7 +64,5 @@
 <p>从一个想法开始。把需求发给与你对接的常铭团队成员。</p>
 <button class="pill" id="brief">复制项目需求模板　↗</button>
 <div class="line"><span>© 常铭传媒　CHANGMING</span><a href="#">回到顶部 ↑</a></div></footer>
-<dialog id="screen" aria-label="作品播放"><button id="exit" aria-label="关闭播放">×</button><video controls playsinline preload="none"></video>
-<div class="legend"><strong></strong><a href="works/">作品详情　↗</a></div></dialog>
-<script src="assets/home.js?v=cin1"></script>
+<script src="assets/home.js?v=sea2"></script>
 </body></html>

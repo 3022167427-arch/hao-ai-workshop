@@ -4,7 +4,7 @@ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor"
 all('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)))
 const series=['外星人老七打工记','感情反转剧场','黄桃总监巡院日记','敏姐小院实战课']
 const lines=['老七降落地球，第一份工作竟是看火。','人情有价，一句真话能值多少钱？','小院新来的总监，第一天就用上了鼻子。','开一家小院，第一口灶该怎么砌？']
-const group=f=>'ABCD'.indexOf(f.id[0]), cover=f=>'media/'+f.id+'.webp',lead=i=>films.find(f=>group(f)===i)
+const group=f=>'ABCD'.indexOf(f.id[0]), cover=f=>'../assets/cinematic/thumb-'+f.id+'.webp',large=f=>'media/'+f.id+'.webp',lead=i=>films.find(f=>group(f)===i)
 let data={}
 try{data=JSON.parse(localStorage.getItem('hao-film-v2'))||{}}catch{}
 function persist(){try{localStorage.setItem('hao-film-v2',JSON.stringify(data))}catch{}}
@@ -31,12 +31,14 @@ const art=$('#art'),heroBox=$('#hero')
 series.forEach((title,i)=>{
  const img=new Image()
  img.alt='';img.draggable=false;img.fetchPriority=i===0?'high':'low'
- img.src=cover(lead(i));art.append(img)
+ if(i===0)img.src=large(lead(0))
+ art.append(img)
 })
 function feature(i){
  hero=(i+series.length)%series.length
  const f=lead(hero),items=films.filter(a=>group(a)===hero)
  all('#art img').forEach((el,n)=>{
+  if(n===hero&&!el.dataset.full){el.src=large(f);el.dataset.full='1'}
   el.style.removeProperty('opacity');el.style.removeProperty('transform')
   el.classList.toggle('current',n===hero)
  })
@@ -90,6 +92,7 @@ heroBox.onpointermove=e=>{
  const dest=(hero-Math.sign(dx)+series.length)%series.length
  heroBox.classList.add('tracking')
  all('#art img').forEach((el,i)=>{
+  if(i===dest&&!el.hasAttribute('src'))el.src=cover(lead(i))
   el.style.opacity=i===hero?1-r:i===dest?r:0
   el.style.transform='translateX('+(i===hero?dx*.13:dx*.13-Math.sign(dx)*innerWidth*.09)+'px)'
  })
@@ -113,7 +116,7 @@ function results(){
  const list=films.filter(f=>mode===2?info(f).saved:mode===3?info(f).at:(f.id+f.title+series[group(f)]).toLowerCase().includes(q))
  if(mode===3)list.sort((a,b)=>info(b).at-info(a).at)
  $('#results').innerHTML=list.length?'':'<p>'+(['没有匹配的剧集','','收藏喜欢的剧集，下次来这里找。','看过的剧集会保存在本机。'][mode])+'</p>'
- list.forEach(f=>btn('#results','<img alt="" loading="lazy" src="'+cover(f)+'"><div>'+f.title+'<small>'+f.id+' · '+f.time+(info(f).percent?' · 已看 '+info(f).percent+'%':'')+'</small></div>',()=>{sheet.close();play(f)}))
+ list.forEach(f=>btn('#results','<img loading="lazy" alt="" src="'+cover(f)+'"><div>'+f.title+'<small>'+f.id+' · '+f.time+(info(f).percent?' · 已看 '+info(f).percent+'%':'')+'</small></div>',()=>{sheet.close();play(f)}))
 }
 function panel(i){
  mode=i;$('#label').textContent=['搜索剧集','选集','我的收藏','观看足迹'][i]
@@ -137,28 +140,23 @@ const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
 function sync(){
  $('#pause').innerHTML=icon(v.paused?'play':'pause')
  $('#toggle').hidden=!v.paused;$('#mute').innerHTML=icon(v.muted?'silent':'sound')
- $('#auto').textContent='连播 '+(data.auto===false?'关':'开')
+ $('#auto').textContent='连播'+(data.auto===false?'关':'开')
  $('#speed').textContent=rate+'×';wake()
 }
 const picture=$('#picture'), adjacent=$('#adjacent'), preview=$('#preview')
-const warm=new Image()
-let prefetch=null, seeking=false
-function preloadNext(){
- const next=films[films.indexOf(current)+1]
- if(!next||navigator.connection?.saveData||navigator.connection?.effectiveType?.includes('2g'))return
- warm.src=cover(next)
- if(data.auto===false||!window.fetch||!window.AbortController)return
- prefetch?.abort()
- prefetch=new AbortController()
- // 只预取下一集开头。服务器忽略范围时立即取消，不下载整片。
- fetch('media/'+next.id+'.mp4',{headers:{Range:'bytes=0-131071'},signal:prefetch.signal})
-  .then(r=>r.status===206?r.arrayBuffer():r.body?.cancel()).catch(()=>{})
-}
+let seeking=false
+const stream=createStream(v,$('#quality'),$('#status'),{
+ changing(){ready=false;preview.hidden=true;seeking=false},
+ rate:()=>rate,
+ ready(){
+  ready=true
+  preview.style.backgroundImage="url(../assets/cinematic/"+current.id+".jpg)"
+ }
+})
 function play(f,initial=false){
  if(!f)return
  clearTimeout(tapTimer);tapTimer=null;resetGesture();record();ready=false;current=f
- prefetch?.abort();preview.hidden=true;seeking=false
- warm.removeAttribute('src')
+ preview.hidden=true;seeking=false
  adjacent.hidden=true;picture.style.transform='';picture.getAnimations?.().forEach(a=>a.cancel())
  const j=films.indexOf(f)
  const opening=!player.open
@@ -168,15 +166,11 @@ function play(f,initial=false){
  $('#prev').disabled=j===0;$('#next').disabled=j===films.length-1
  mark('#star',info(f).saved);mark('#love',info(f).liked)
  if(!reduced&&opening)picture.animate?.([{opacity:.3,transform:'scale(.86)'},{opacity:1,transform:'scale(1)'}],{duration:330,easing:'ease-out'})
- v.poster=cover(f);v.src='media/'+f.id+'.mp4';v.playbackRate=rate
+ v.poster=cover(f)
  $('#seek').value=0;$('output').textContent='0:00 / '+f.time
- sync();if(!initial)v.play().catch(sync)
-}
-v.onloadedmetadata=()=>{
- const t=info(current).pos
- if(t>3&&t<v.duration-2)v.currentTime=t
- ready=true
- preview.style.backgroundImage="url(../assets/cinematic/"+current.id+".jpg)"
+ const pos=info(f).pos||0
+ stream.open(f.id,'media/'+f.id+'.mp4',!initial,pos>3&&info(f).percent<97?pos:0)
+ sync()
 }
 v.ontimeupdate=()=>{
  if(!ready||!v.duration||seeking)return
@@ -184,11 +178,9 @@ v.ontimeupdate=()=>{
  $('output').textContent=clock(v.currentTime)+' / '+clock(v.duration)
  if(!v.paused&&Date.now()-(info(current).at||0)>2000)record()
 }
-v.onplaying=()=>{if(!warm.hasAttribute('src'))preloadNext()}
 v.onplay=()=>{sync();if(!data.hint){notice('上下滑切集 · 双击喜欢 · 长按倍速');data.hint=true;persist()}}
 v.onpause=()=>{record();sync()}
 v.onended=()=>{record();if(data.auto!==false)step(1)}
-v.onerror=()=>{if(v.hasAttribute('src'))notice('载入失败，请重新选集')}
 window.addEventListener('pagehide',record)
 function step(n){play(films[films.indexOf(current)+n])}
 function toggle(){if(v.paused)v.play().catch(()=>notice('请重新选择剧集'));else v.pause()}
@@ -226,8 +218,8 @@ $('#choose').onclick=()=>{v.pause();panel(1)}
 $('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(player.requestFullscreen)await player.requestFullscreen();else v.webkitEnterFullscreen()}catch{notice('当前浏览器不支持全屏')}}
 function shut(){
  if(!player.open)return
- record();ready=false;resetGesture();clearTimeout(tapTimer);tapTimer=null;prefetch?.abort()
- v.pause();v.removeAttribute('src');v.load();player.close();gallery(tab);resume();refreshLead()
+ record();ready=false;resetGesture();clearTimeout(tapTimer);tapTimer=null
+ stream.close();player.close();gallery(tab);resume();refreshLead()
  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})
 }
 function exitFilm(){if(history.state?.film)history.back();else{history.replaceState(null,'',location.pathname);shut()}}

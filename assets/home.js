@@ -7,21 +7,38 @@ const films=[
 const $=s=>document.querySelector(s)
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 if($('#cards')){
- const show=$('#show'), track=$('#track'), screen=$('#screen'), video=screen.querySelector('video')
+ const show=$('#show'), track=$('#track')
  const slides=[...films]
  slides.splice(1,0,['comics','小院放映室','敏煨记 · 委托作品',''])
+ const thumbURL=id=>'assets/cinematic/thumb-'+(id==='comics'?'A01':id)+'.webp'
  const poster=id=>id==='comics'?'comics/media/A01.webp':'assets/portfolio/'+id+'.jpg'
+ // 首页首屏不请求其余四张大图。先用小图承接拖动，停稳后按需替换。
+ let fullTimer
+ function loadArt(n){
+  clearTimeout(fullTimer)
+  const photo=scenes[n].querySelector('img[data-large]')
+  if(!photo||photo.dataset.full)return
+  if(!photo.hasAttribute('src'))photo.src=thumbURL(slides[n][0])
+  fullTimer=setTimeout(()=>{
+   if(index!==n||navigator.connection?.saveData)return
+   const full=new Image()
+   full.onload=()=>{photo.src=full.src;photo.dataset.full='1'}
+   full.src=photo.dataset.large
+  },230)
+ }
+ function reveal(el){if(el.dataset.cover&&!el.hasAttribute('src'))el.src=el.dataset.cover}
+ function revealStrip(){thumbs.forEach(reveal)}
  const url=id=>id==='comics'?'comics/':'works/?film='+id
- let index=0, drag, scrubbing=false, moved=false, lastWheel=0
+ let onScreen=true,index=0, drag, scrubbing=false, moved=false, lastWheel=0
  for(const [id,name] of slides){
   if(id!=='brand-reel'){
    const layer=document.createElement('div')
    layer.className='scene'
-   layer.innerHTML='<img draggable="false" alt="" src="'+poster(id)+'">'
+   layer.innerHTML='<img draggable="false" alt="" data-large="'+poster(id)+'">'
    $('#scenes').append(layer)
   }
   const thumb=new Image()
-  thumb.src=poster(id);thumb.alt='';thumb.draggable=false
+  thumb.dataset.cover=thumbURL(id);thumb.alt='';thumb.draggable=false
   $('#peek').append(thumb)
  }
  const scenes=[...$('#scenes').children], thumbs=[...$('#peek').children]
@@ -29,6 +46,8 @@ if($('#cards')){
   const old=index
   index=(i+slides.length)%slides.length
   const [id,name,type,time]=slides[index]
+  loadArt(index)
+  running()
   scenes.forEach((s,n)=>{
    s.style.removeProperty('opacity')
    s.classList.toggle('live',n===index)
@@ -38,7 +57,7 @@ if($('#cards')){
   $('#meta').textContent=type+(time?'　 /　 00:'+time:'')
   $('h1').textContent=name
   $('#open').href=url(id)
-  $('#open').setAttribute('aria-label',(id==='comics'?'进入':'播放')+name)
+  $('#open').setAttribute('aria-label',(id==='comics'?'进入':'查看')+name)
   track.style.setProperty('--progress',index*100+'%')
   track.setAttribute('aria-valuenow',index+1)
   track.setAttribute('aria-valuetext',name)
@@ -48,7 +67,7 @@ if($('#cards')){
  $('#back').onclick=()=>select(index-1)
  $('#forward').onclick=()=>select(index+1)
  document.addEventListener('keydown',e=>{
-  if(screen.open||show.getBoundingClientRect().bottom<50)return
+  if(show.getBoundingClientRect().bottom<50)return
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();select(index+(e.key==='ArrowRight'?1:-1))}
   if(e.target===track&&['Home','End'].includes(e.key)){e.preventDefault();select(e.key==='Home'?0:slides.length-1)}
  })
@@ -59,7 +78,10 @@ if($('#cards')){
   if(target!==index)select(target)
   track.style.setProperty('--progress',fraction*(slides.length-1)*100+'%')
  }
+ track.onfocus=revealStrip
+ track.onpointerenter=revealStrip
  track.onpointerdown=e=>{
+  revealStrip()
   e.stopPropagation()
   scrubbing=true;track.setPointerCapture(e.pointerId);track.classList.add('moving');scrub(e)
  }
@@ -86,6 +108,8 @@ if($('#cards')){
   show.classList.add('dragging')
   const r=Math.min(.97,Math.abs(delta)/Math.min(420,innerWidth*.65))
   const dest=(index+Math.sign(delta)+slides.length)%slides.length
+  const next=scenes[dest].querySelector('img[data-large]')
+  if(next&&!next.hasAttribute('src'))next.src=thumbURL(slides[dest][0])
   if(!reduce)scenes.forEach((s,n)=>s.style.opacity=n===index?1-r:n===dest?r:0)
  }
  show.onpointerup=e=>{
@@ -97,15 +121,18 @@ if($('#cards')){
  show.onpointercancel=()=>{drag=null;show.classList.remove('dragging');select(index)}
  show.onpointerleave=()=>parallax(0,0)
  show.addEventListener('wheel',e=>{
-  if(e.ctrlKey||screen.open)return
+  if(e.ctrlKey)return
   if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){
    e.preventDefault()
    if(Math.abs(e.deltaX)>12&&performance.now()-lastWheel>600){select(index+Math.sign(e.deltaX));lastWheel=performance.now()}
   }
  },{passive:false})
- window.addEventListener('scroll',()=>{
-  if(!reduce&&scrollY<innerHeight)$('#scenes').style.transform='translateY('+scrollY*.18+'px)'
- },{passive:true})
+ // 离屏或切换到后台时暂停呼吸、摆尾和微光。
+
+ function running(){show.classList.toggle('rest',document.hidden||!onScreen||index!==0)}
+ if(window.IntersectionObserver)new IntersectionObserver(([e])=>{onScreen=e.isIntersecting;running()}).observe(show)
+ document.addEventListener('visibilitychange',running)
+ running()
  const tilt=$('#tilt')
  if(!reduce&&window.DeviceOrientationEvent&&matchMedia('(pointer:coarse)').matches){
   tilt.hidden=false
@@ -129,39 +156,19 @@ if($('#cards')){
   a.onpointermove=e=>{const r=a.getBoundingClientRect();a.style.transform='translate('+(e.clientX-r.left-r.width/2)*.28+'px,'+(e.clientY-r.top-r.height/2)*.28+'px)'}
   a.onpointerleave=()=>a.style.transform=''
  }
- function project(id){
-  if(id==='comics')return
-  const film=films.find(f=>f[0]===id)
-  video.poster=poster(film?id:'brand-reel')
-  video.src='assets/portfolio/'+id+'.mp4'
-  $('.legend strong').textContent=film?film[1]:'常铭传媒 · 作品混剪'
-  $('.legend a').hidden=!film;$('.legend a').href=url(id)
-  screen.showModal()
-  if(!reduce)video.animate?.([{transform:'scale(.87)',opacity:.3},{transform:'scale(1)',opacity:1}],{duration:410,easing:'cubic-bezier(.17,.85,.27,1)'})
-  video.play().catch(()=>{})
- }
- $('#open').onclick=e=>{if(index!==1&&!e.ctrlKey&&!e.metaKey){e.preventDefault();project(slides[index][0])}}
- $('#reel').onclick=()=>project('reel')
- $('#exit').onclick=()=>screen.close()
- screen.onclick=e=>{if(e.target===screen)screen.close()}
- screen.onclose=()=>{video.pause();video.removeAttribute('src');video.load()}
  for(const [id,name,kind,time] of films){
   const a=document.createElement('a')
   a.className='entry';a.href=url(id)
-  a.innerHTML='<img loading="lazy" src="'+poster(id)+'" alt=""><div><small>'+kind+'　 /　 自主样片</small><h3>'+name+'</h3></div><span>00:'+time+'</span><b>↗</b>'
-  if(!reduce&&matchMedia('(hover:hover)').matches&&!navigator.connection?.saveData){
-   let timer
-   a.onpointerenter=()=>{timer=setTimeout(()=>{
-    const preview=document.createElement('video')
-    preview.loop=true;preview.muted=true;preview.playsInline=true
-    preview.src='assets/portfolio/'+id+'.mp4';a.append(preview)
-    preview.onplaying=()=>{if(preview.isConnected)a.classList.add('preview')}
-    preview.play().catch(()=>{})
-   },240)}
-   a.onpointerleave=()=>{clearTimeout(timer);a.classList.remove('preview');a.querySelector('video')?.remove()}
-  }
+  a.innerHTML='<img loading="lazy" data-cover="'+thumbURL(id)+'" alt=""><div><small>'+kind+'　 /　 自主样片</small><h3>'+name+'</h3></div><span>00:'+time+'</span><b>↗</b>'
   $('#cards').append(a)
  }
+ const covers=[...document.querySelectorAll('.entry img[data-cover]')]
+ if(window.IntersectionObserver){
+  const observer=new IntersectionObserver(entries=>{
+   for(const e of entries)if(e.isIntersecting){reveal(e.target);observer.unobserve(e.target)}
+  },{rootMargin:'0px 0px 60px 0px'})
+  covers.forEach(el=>observer.observe(el))
+ }else covers.forEach(reveal)
 }else{
  const i=Math.max(0,films.findIndex(f=>f[0]===new URLSearchParams(location.search).get('film')))
  const [id,name,kind,time,story]=films[i]
@@ -170,7 +177,8 @@ if($('#cards')){
  $('#category').textContent='自主创作样片　 /　'+kind+' · '+time+'s'
  $('#story').textContent=story
  $('video').poster='../assets/portfolio/'+id+'.jpg'
- $('video').src='../assets/portfolio/'+id+'.mp4'
+ const player=createStream($('video'),$('#quality'),$('#status'))
+ player.open(id,'../assets/portfolio/'+id+'.mp4',false)
  $('#next').href='?film='+films[(i+1)%films.length][0]
 }
 const brief=$('#brief')
