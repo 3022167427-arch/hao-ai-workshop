@@ -178,7 +178,10 @@ if($('#cards')){
  $('#story').textContent=story
  $('video').poster='../assets/portfolio/'+id+'.jpg'
  const player=createStream($('video'),$('#quality'),$('#status'))
- player.open(id,'../assets/portfolio/'+id+'.mp4',false)
+ const original=play=>player.open(id,'../assets/portfolio/'+id+'.mp4',play)
+ const bili=window.createBiliPlayer?.($('.viewer'),$('#routeToggle'))
+ if(bili)bili.open(id,name,original,()=>player.close())
+ else original(false)
  $('#next').href='?film='+films[(i+1)%films.length][0]
 }
 const brief=$('#brief')

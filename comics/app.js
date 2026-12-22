@@ -153,6 +153,7 @@ const stream=createStream(v,$('#quality'),$('#status'),{
   preview.style.backgroundImage="url(../assets/cinematic/"+current.id+".jpg)"
  }
 })
+const bili=window.createBiliPlayer?.($('.stage'),$('#routeToggle'))
 function play(f,initial=false){
  if(!f)return
  clearTimeout(tapTimer);tapTimer=null;resetGesture();record();ready=false;current=f
@@ -169,7 +170,11 @@ function play(f,initial=false){
  v.poster=cover(f)
  $('#seek').value=0;$('output').textContent='0:00 / '+f.time
  const pos=info(f).pos||0
- stream.open(f.id,'media/'+f.id+'.mp4',!initial,pos>3&&info(f).percent<97?pos:0)
+ const original=autoplay=>stream.open(f.id,'media/'+f.id+'.mp4',autoplay,pos>3&&info(f).percent<97?pos:0)
+ if(bili){
+  clearTimeout(hideTimer);player.classList.remove('clean')
+  bili.open(f.id,f.title,original,()=>stream.close(),!initial)
+ }else original(!initial)
  sync()
 }
 v.ontimeupdate=()=>{
@@ -215,11 +220,12 @@ $('#share').onclick=async()=>{
  catch(e){if(e.name!=='AbortError')prompt('复制链接',location.href)}
 }
 $('#choose').onclick=()=>{v.pause();panel(1)}
+$('#biliPick').onclick=$('#choose').onclick
 $('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(player.requestFullscreen)await player.requestFullscreen();else v.webkitEnterFullscreen()}catch{notice('当前浏览器不支持全屏')}}
 function shut(){
  if(!player.open)return
  record();ready=false;resetGesture();clearTimeout(tapTimer);tapTimer=null
- stream.close();player.close();gallery(tab);resume();refreshLead()
+ bili?.close();stream.close();player.close();gallery(tab);resume();refreshLead()
  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})
 }
 function exitFilm(){if(history.state?.film)history.back();else{history.replaceState(null,'',location.pathname);shut()}}
@@ -281,6 +287,7 @@ player.addEventListener('pointerdown',wake)
 player.onkeydown=e=>{
  if(sheet.open||e.target=== $('#seek'))return
  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();step(e.key==='ArrowDown'?1:-1)}
+ if(bili?.active||e.target.closest?.('button'))return
  if(e.code==='Space'){e.preventDefault();toggle()}
 }
 route()
