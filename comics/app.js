@@ -18,7 +18,19 @@ function btn(where,html,fn,label){
 }
 function active(q,i){all(q).forEach((b,j)=>{b.classList.toggle('active',i===j);b.setAttribute('aria-current',i===j?'true':'false')})}
 function mark(q,val){$(q).classList.toggle('on',!!val);$(q).setAttribute('aria-pressed',!!val)}
+let cycling=!reduced
+function resume(){
+ const f=films.filter(a=>info(a).pos>3&&info(a).percent<97).sort((a,b)=>info(b).at-info(a).at)[0]
+ const b=$('#resume')
+ b.hidden=!f
+ if(!f)return
+ b.innerHTML='<img alt="" src="'+cover(f)+'"><div><small>继续观看 · '+f.id+'　'+info(f).percent+'%</small><br>'+f.title+'</div>'+icon('play')
+ b.onclick=()=>play(f)
+}
+$('#cycle').onclick=()=>{cycling=!cycling;feature(hero)}
 function feature(i){
+ $('#cycle').textContent=cycling?'Ⅱ':'▶'
+ $('#cycle').setAttribute('aria-label',cycling?'暂停轮播':'继续轮播')
  hero=(i+4)%4
  const f=lead(hero)
  $('#art').innerHTML='<img alt="" src="'+cover(f)+'"><img alt="" fetchpriority="high" src="'+cover(f)+'">'
@@ -26,7 +38,7 @@ function feature(i){
  $('h1').textContent=series[hero];$('#intro').textContent=lines[hero]
  active('#dots button',hero);mark('#save',info(f).saved)
  clearInterval(timer)
- if(!reduced)timer=setInterval(()=>{if(!document.hidden&&!player.open&&!sheet.open&&scrollY<150&&!$('#hero').matches(':focus-within'))feature(hero+1)},8500)
+ if(cycling)timer=setInterval(()=>{if(!document.hidden&&!player.open&&!sheet.open&&scrollY<150)feature(hero+1)},8500)
 }
 function gallery(i){
  tab=i;active('#tabs button',i+1)
@@ -41,10 +53,10 @@ function gallery(i){
 }
 btn('#tabs','全部',()=>gallery(-1))
 series.forEach((s,i)=>{
- btn('#dots','0'+(i+1),()=>feature(i),s)
+ btn('#dots', ['老七','反转','黄桃','敏姐'][i],()=>feature(i),s)
  btn('#tabs',s,e=>{gallery(i);e.currentTarget.scrollIntoView({block:'nearest',inline:'center'})})
 })
-feature(0);gallery(-1)
+feature(0);gallery(-1);resume()
 let x0
 $('#hero').addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true})
 $('#hero').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>55)feature(hero-Math.sign(dx))})
@@ -138,7 +150,7 @@ $('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.ex
 function shut(){
  if(!player.open)return
  record();ready=false;resetGesture();clearTimeout(tapTimer)
- v.pause();v.removeAttribute('src');v.load();player.close();gallery(tab)
+ v.pause();v.removeAttribute('src');v.load();player.close();gallery(tab);resume()
  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})
 }
 function exitFilm(){if(history.state?.film)history.back();else{history.replaceState(null,'',location.pathname);shut()}}

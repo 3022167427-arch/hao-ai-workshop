@@ -1,47 +1,30 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>hao 的 AI 工坊</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#0c0c0e;color:#fff8ed;font:15px/1.75 system-ui,"Microsoft YaHei",sans-serif}.wrap{width:min(90%,1080px);margin:auto}header{padding:6vh 0 24px}h1,h2,p{margin:0}h1{font:800 clamp(33px,5vw,62px) Georgia,serif;letter-spacing:-1px}.accent,a{color:#ff765e}a{text-decoration:none}.sub,.card p,.about p,footer{color:#b6b3b3}.sub{max-width:680px;margin-top:12px}.theater{display:flex;align-items:end;position:relative;overflow:hidden;isolation:isolate;padding:5%;min-height:clamp(360px,45vw,540px);border-radius:22px;color:white;background:#241e19}.theater:before,.theater:after{content:"";position:absolute;inset:0;z-index:-1}.theater:before{background:url(comics/media/A01.webp) right 25% / 67% auto no-repeat;transition:transform 1s}.theater:hover:before{transform:scale(1.04)}.theater:after{background:linear-gradient(0deg,#09090bdb,transparent 65%),linear-gradient(90deg,#201712 0%,#201712 33%,transparent 75%)}small{letter-spacing:3px;color:#ffcc9a}.theater strong{display:block;font:900 clamp(36px,6vw,76px) serif;margin:12px 0}.theater b{display:inline-block;border-radius:34px;padding:10px 22px;background:#fff5e5;color:#111;margin-top:20px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:32px 0}.card,.about{padding:25px;border:1px solid #ffffff15;border-radius:20px;background:#171719}h2{font-size:20px;margin-bottom:8px}.tag{display:block;margin-top:16px;color:#ffa083;font-size:13px}footer{padding:40px 0;font-size:13px}@media(max-width:660px){.grid{grid-template-columns:1fr}.theater{min-height:56svh;padding:22px}.theater:before{background-size:cover;background-position:center 19%}.theater:after{background:linear-gradient(0deg,#080807 0%,#09090bad 28%,transparent 75%)}header{padding-top:26px}.sub{font-size:14px}}</style>
-</head>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>常铭传媒 CHANGMING · 商业影像与 AI 漫剧</title>
+<meta name="description" content="常铭传媒影像作品集。观看敏煨记系列漫剧、产品与空间影像、AI 视觉实验。">
+<meta property="og:image" content="https://hao.is-a.dev/assets/portfolio/hero.jpg">
+<meta name="theme-color" content="#10100f"><link rel="icon" href="assets/portfolio/mark.png"><link rel="stylesheet" href="assets/home.css"></head>
 <body>
-  <div class="wrap">
-    <header>
-      <h1>hao 的 <span class="accent">AI 工坊</span></h1>
-      <p class="sub">我是 hao，在西安做 AI 漫剧和自动化工具。这里放着我的商业作品，也记录它们背后的制作实验。</p>
-    </header><a class="theater" href="comics/"><div><small>HAO FILMS　/　AI 漫剧</small><strong>小院放映室</strong>敏煨记 · 四个系列的商业影像故事<br><b>▶　进入放映室</b></div></a><div class="grid">
-      <div class="card">
-        <h2>免费算力流水线</h2>
-        <p>把 Kaggle、魔搭等免费 GPU 额度排成接力任务，批量产出脚本与素材，额度过期前换成实实在在的产出。</p>
-        <span class="tag">运行中</span>
-      </div>
-      <div class="card">
-        <h2>AI 短视频脚本库</h2>
-        <p>与伙伴合作的农庄品牌短视频项目：拟人食材角色、24 节气连载、餐饮故事短剧，已产出数百条脚本。</p>
-        <span class="tag">运行中</span>
-      </div>
-      <div class="card">
-        <h2>免费资源雷达</h2>
-        <p>每天扫描免费服务器、大模型额度与开发者激励，官方页核实后入账，临期资源提前提醒领取。</p>
-        <span class="tag">每日更新</span>
-      </div>
-      <div class="card">
-        <h2>常开服务器工位</h2>
-        <p>一台免费云服务器 24 小时在线，挂定时脚本、签到任务与健康检查，是整个工坊的后勤基地。</p>
-        <span class="tag">运行中</span>
-      </div>
-    </div>
-    <div class="about">
-      <h2>关于这个站</h2>
-      <p>我是 hao，住在西安，正在探索「AI 助手 + 自动化」能把副业做到什么程度。这个站记录我实际跑通的系统与踩过的坑：哪些免费资源真的能用、哪些活动续费有陷阱、批量任务怎么排才不浪费额度。内容会随项目推进持续更新。</p>
-    </div>
-    <footer>
-      <p>GitHub：<a href="https://github.com/3022167427-arch">3022167427-arch</a></p>
-      <p>由 Muse 协助搭建 · GitHub Pages 托管</p>
-    </footer>
-  </div>
-</body>
-</html>
+<header><a class="logo" href="./"><img src="assets/portfolio/mark.png" alt="">常铭传媒</a>
+<nav><a href="#works">作品</a><a href="comics/">放映室</a><a href="#contact">合作 ↗</a></nav></header>
+<main>
+<section class="hero">
+<div class="scene"><video id="loop" muted playsinline loop preload="none" poster="assets/portfolio/hero.jpg" src="assets/portfolio/reel.mp4"></video><button id="motion" aria-label="播放动态封面">▶</button></div>
+<div class="heroText"><small><i></i> CHANGMING　/　FILM STUDIO</small>
+<h1>常铭传媒<span>.</span></h1>
+<p>商业影像　 /　 AI 漫剧　 /　 视觉实验</p>
+<div class="actions"><a class="pill" href="comics/">进入放映室　▶</a><a href="#works">精选作品　↓</a></div></div>
+</section>
+<section class="commission" id="works">
+<div class="line"><small>01　/　CLIENT SERIES</small><span>委托作品</span></div>
+<a href="comics/" class="cinema"><div><small>敏煨记　 ·　 AI 漫剧</small><h2>小院放映室</h2><p>外星人来打工，黄桃当上了总监。<br>同一座柴火小院，四种叙事视角。</p><b>看全部剧集　↗</b></div>
+<div class="frames"><img alt="外星人老七" src="comics/media/A01.webp"><img alt="感情反转" src="comics/media/B01.webp"><img alt="黄桃巡院" src="comics/media/C01.webp"><img alt="敏姐小院" src="comics/media/D01.webp"></div></a>
+</section>
+<section class="gallery"><div class="line"><small>02　/　SELECTED FILMS</small><span>自主创作样片</span></div>
+<h2>影像选集</h2><div id="cards"></div></section>
+</main>
+<footer id="contact"><small>03　/　CONTACT</small><h2>聊聊你的下一部片子<span>.</span></h2>
+<p>复制下方提纲，填好后发给与你对接的常铭团队成员。</p>
+<button class="pill" id="brief">复制项目需求模板　↗</button>
+<div class="line"><span>© 常铭传媒　CHANGMING</span><a href="#">回到顶部 ↑</a></div></footer>
+<script src="assets/home.js"></script></body></html>
