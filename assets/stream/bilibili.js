@@ -1,7 +1,7 @@
 // 只登记已经公开、逐一核对过片名和分 P 顺序的稿件。
 function createBiliPlayer(host,switcher){
  const groups=[
-  ['', ['A01','A02','A03','B01','B02','B03','B04','C01','C02','C03','D01','D02','D03']],
+  ['BV1x4UkzvEY8', ['A01','A02','A03','B01','B02','B03','B04','C01','C02','C03','D01','D02','D03']],
   ['BV1pYUkzhEGU', ['brand-reel','coffee-time','nova','store']]
  ]
  let frame=null,preferOriginal=false
