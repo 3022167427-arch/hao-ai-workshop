@@ -54,9 +54,9 @@ h1{font-size:clamp(31px,3.4vw,62px);margin-top:8px}
 .scrub{gap:18px;margin-top:12px;font:12px monospace;font-variant-numeric:tabular-nums}
 #num{color:white}#track{position:relative;flex:1;height:44px;display:flex;align-items:center;cursor:ew-resize;touch-action:none}
 #bar{width:100%;background:#ffffff35;display:flex;height:2px;position:relative}
-#bar:before{content:"";background:#eeeee8;height:100%;width:20%;transform:translateX(var(--progress,0%));transition:transform .5s cubic-bezier(.18,.72,.22,1)}
+#bar:before{content:"";background:#eeeee8;height:100%;width:calc(100% / var(--slides,6));transform:translateX(var(--progress,0%));transition:transform .5s cubic-bezier(.18,.72,.22,1)}
 #peek{display:flex;gap:6px;position:absolute;bottom:48px;width:min(100%,430px);left:50%;opacity:0;transform:translate(-50%,8px);pointer-events:none;transition:.23s}
-#peek img{width:calc(20% - 5px);aspect-ratio:1.3;object-fit:cover;border-radius:4px;filter:brightness(.6) saturate(.55);box-shadow:0 3px 20px #0006}
+#peek img{width:0;flex:1;min-width:0;aspect-ratio:1.3;object-fit:cover;border-radius:4px;filter:brightness(.6) saturate(.55);box-shadow:0 3px 20px #0006}
 #peek img.live{outline:1px solid #fff;filter:none}
 #track.moving #peek,#track:focus-visible #peek{opacity:1;transform:translate(-50%,0)}
 #track.moving #bar:before,.dragging .scene{transition:none}
@@ -134,4 +134,45 @@ footer{padding-bottom:calc(28px + var(--safe))}
 .qualityLine{display:flex;align-items:center;justify-content:space-between;min-height:48px;gap:12px}
 #quality{font-size:14px;white-space:nowrap}#status{font-size:12px;color:var(--muted)}
 @media(max-width:720px){.viewer{width:min(100%,33svh)}}
+
+/* 首屏使用独立的轻量夜景，不预取任何视频。 */
+.scene.ocean{background:linear-gradient(0deg,#05090ff7 0%,#070e17db 11%,#07132518 33%,#0311210d 57%,#0311212b),url("cinematic/changan.webp") 54% 58% / cover no-repeat,#061424}
+.ocean .swim{filter:saturate(.83) brightness(1.06);width:min(76%,81svh);top:25%}
+.ocean .word{top:13%;height:clamp(75px,16svh,21vw);color:#f4eee1}
+.play:not(.premiere) :is(span,.playTriangle),.premiere .playArrow{display:none}
+.premiere{display:flex;align-items:center;justify-content:center;gap:12px;border-radius:40px;width:auto;aspect-ratio:auto;min-height:50px;padding:0 23px;background:#f9e8ca;font-size:15px;font-weight:600}
+.premiere svg{width:17px;height:17px}
+.details:has(.premiere) h1,.nightFilm h1{font-family:"Songti SC","STSong","SimSun",serif;letter-spacing:.09em;font-weight:500}
+.details:has(.premiere) small,.nightFilm #category{color:#efd9b4}
+.nightFilm{background:linear-gradient(100deg,#060f1dd1,#050d1bc7 55%,#040811f0),url("cinematic/changan.webp") center/cover no-repeat,#050e1a}
+.nightFilm .viewer{flex:none}
+.nightFilm video{border-radius:12px;box-shadow:0 16px 65px #0007;outline:1px solid #f5dbab30}
+.nightFilm #story{color:#d1d5da;max-width:28em;text-wrap:pretty}
+.nightFilm #quality{color:#f3d9af;min-width:65px;text-align:left}
+.nightFilm .actions{justify-content:space-between}
+.chapters{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:32px}
+.chapters button{padding:12px 0 2px;text-align:left;border-top:2px solid #f8dfb739;color:#dbdee2;min-height:54px;transition:color .2s,border-color .2s}
+.chapters small{font-size:11px;display:block;font-variant-numeric:tabular-nums;line-height:2.2}
+.chapters :is(button:hover,button[aria-pressed=true]){border-color:#fac183;color:#fac183}
+@media(max-aspect-ratio:1/1){
+ .ocean .word{top:17.5%;height:min(15svh,28vw)}
+ .ocean .swim{width:min(94%,74svh);top:30%}
+ .scene.ocean{background-position:54% 58%}
+}
+@media(max-width:720px){
+ .premiere{gap:7px;font-size:14px;padding:0 16px;min-height:45px}
+ .nightFilm .detail{gap:10px;padding-bottom:calc(32px + var(--safe))}
+ .nightFilm .viewer{width:min(95%,32.3svh)}
+ .nightFilm .detail h1{font-size:34px}
+ .nightFilm .detail section{width:min(100%,420px)}
+ .nightFilm #story{font-size:14px}
+ .chapters{margin-top:20px}
+}
+@media(max-width:365px){.logo{font-size:14px;gap:5px}nav{gap:11px}nav a{font-size:12px}}
+@media(max-height:560px) and (orientation:landscape){
+ .ocean .word{top:18%;height:18%}.ocean .swim{top:28%;width:min(42vw,355px)}
+ .nightFilm .detail{flex-direction:row;padding-top:86px;gap:6vw}
+ .nightFilm .viewer{width:37svh}
+ .nightFilm video{max-height:66svh}
+}
 @media(prefers-reduced-motion:reduce){.dust,.dust:after,.haze{display:none;animation:none}.float,.fluke,.bend{animation:none}}

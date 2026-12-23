@@ -1,15 +1,25 @@
 const films=[
+ ['whale','鲸落长安','城市幻想','45','鲸的眼睛里，映着一座亮灯的钟楼。跟它穿过飞檐，沿着灯河游到大雁塔，看长安的月亮从水中升起。'],
  ['brand-reel','常铭视觉实验','视觉实验','24','鲸游过楼宇，巨龙从云里现身。以人物的尺度为参照，把城市、神话和梦境剪进同一段旅程。'],
  ['coffee-time','一杯时间','产品短片','24','从手指触碰瓶盖，到冰块落入杯中。用一扇窗外的天色变化，拍出一杯咖啡的时间。'],
  ['nova','NOVA','产品概念','16','以一束流动的光牵引视线，从机身轮廓到屏幕上的每一次触碰。'],
  ['store','隐岚茶室','空间影像','16','从门口的灯笼到桌前的茶汤，让视线沿着木纹与暖光，走进一间雨中的茶室。']
 ]
 const $=s=>document.querySelector(s)
+const localFile=location.protocol==='file:'
+if(localFile){
+ document.querySelectorAll('a[href]').forEach(a=>{
+  if(a.pathname.endsWith('/'))a.pathname+='index.html'
+ })
+}
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 if($('#cards')){
  const show=$('#show'), track=$('#track')
  const slides=[...films]
  slides.splice(1,0,['comics','小院放映室','敏煨记 · 委托作品',''])
+ track.style.setProperty('--slides',slides.length)
+ track.setAttribute('aria-valuemax',slides.length)
+ $('#count').textContent=String(slides.length).padStart(2,'0')
  const thumbURL=id=>'assets/cinematic/thumb-'+(id==='comics'?'A01':id)+'.webp'
  const poster=id=>id==='comics'?'comics/media/A01.webp':'assets/portfolio/'+id+'.jpg'
  // 首页首屏不请求其余四张大图。先用小图承接拖动，停稳后按需替换。
@@ -28,10 +38,11 @@ if($('#cards')){
  }
  function reveal(el){if(el.dataset.cover&&!el.hasAttribute('src'))el.src=el.dataset.cover}
  function revealStrip(){thumbs.forEach(reveal)}
- const url=id=>id==='comics'?'comics/':'works/?film='+id
+ const page=localFile?'index.html':''
+ const url=id=>id==='comics'?'comics/'+page:'works/'+page+'?film='+id
  let onScreen=true,index=0, drag, scrubbing=false, moved=false, lastWheel=0
  for(const [id,name] of slides){
-  if(id!=='brand-reel'){
+  if(id!=='whale'){
    const layer=document.createElement('div')
    layer.className='scene'
    layer.innerHTML='<img draggable="false" alt="" data-large="'+poster(id)+'">'
@@ -57,7 +68,8 @@ if($('#cards')){
   $('#meta').textContent=type+(time?'　 /　 00:'+time:'')
   $('h1').textContent=name
   $('#open').href=url(id)
-  $('#open').setAttribute('aria-label',(id==='comics'?'进入':'查看')+name)
+  $('#open').classList.toggle('premiere',id==='whale')
+  $('#open').setAttribute('aria-label',(id==='whale'?'进入长安，观看':id==='comics'?'进入':'查看')+name)
   track.style.setProperty('--progress',index*100+'%')
   track.setAttribute('aria-valuenow',index+1)
   track.setAttribute('aria-valuetext',name)
@@ -170,13 +182,34 @@ if($('#cards')){
   covers.forEach(el=>observer.observe(el))
  }else covers.forEach(reveal)
 }else{
- const i=Math.max(0,films.findIndex(f=>f[0]===new URLSearchParams(location.search).get('film')))
+ const requested=new URLSearchParams(location.search).get('film')
+ const found=films.findIndex(f=>f[0]===requested)
+ const i=found<0?films.findIndex(f=>f[0]==='brand-reel'):found
  const [id,name,kind,time,story]=films[i]
  document.title=name+' · 常铭传媒'
  $('h1').textContent=name
  $('#category').textContent='自主创作样片　 /　'+kind+' · '+time+'s'
  $('#story').textContent=story
- $('video').poster='../assets/portfolio/'+id+'.jpg'
+ const video=$('video')
+ video.poster='../assets/portfolio/'+id+'.jpg'
+ video.setAttribute('aria-label',name)
+ if(id==='whale'){
+  document.body.classList.add('nightFilm')
+  $('#category').textContent='西安　 /　 城市幻想　 ·　 00:45'
+  const chapters=$('.chapters')
+  chapters.hidden=false
+  const markers=Array.from(chapters.children)
+  function update(){
+   const active=markers.filter(el=>Number(el.dataset.at)<=video.currentTime).pop()
+   markers.forEach(el=>el.setAttribute('aria-pressed',String(el===active)))
+  }
+  markers.forEach(el=>el.onclick=()=>{
+   video.currentTime=Number(el.dataset.at)
+   video.play().catch(()=>{$('#status').textContent='轻触播放'})
+  })
+  video.addEventListener('timeupdate',update)
+  update()
+ }
  const player=createStream($('video'),$('#quality'),$('#status'))
  const original=play=>player.open(id,'../assets/portfolio/'+id+'.mp4',play)
  const bili=window.createBiliPlayer?.($('.viewer'),$('#routeToggle'))
