@@ -1,5 +1,6 @@
 const films=[
  ['whale','鲸落长安','城市幻想','45','鲸的眼睛里，映着一座亮灯的钟楼。跟它穿过飞檐，沿着灯河游到大雁塔，看长安的月亮从水中升起。'],
+ ['changan','长安入夜','城市动画','36','掠过暮色里的城墙，穿过拱门，长街的灯笼在头顶一盏盏亮起。一滴水落下，大雁塔和月亮在涟漪里翻了个身。'],
  ['brand-reel','常铭视觉实验','视觉实验','24','鲸游过楼宇，巨龙从云里现身。以人物的尺度为参照，把城市、神话和梦境剪进同一段旅程。'],
  ['coffee-time','一杯时间','产品短片','24','从手指触碰瓶盖，到冰块落入杯中。用一扇窗外的天色变化，拍出一杯咖啡的时间。'],
  ['nova','NOVA','产品概念','16','以一束流动的光牵引视线，从机身轮廓到屏幕上的每一次触碰。'],
@@ -16,7 +17,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 if($('#cards')){
  const show=$('#show'), track=$('#track')
  const slides=[...films]
- slides.splice(1,0,['comics','小院放映室','敏煨记 · 委托作品',''])
+ slides.splice(2,0,['comics','小院放映室','敏煨记 · 委托作品',''])
  track.style.setProperty('--slides',slides.length)
  track.setAttribute('aria-valuemax',slides.length)
  $('#count').textContent=String(slides.length).padStart(2,'0')
@@ -193,10 +194,22 @@ if($('#cards')){
  const video=$('video')
  video.poster='../assets/portfolio/'+id+'.jpg'
  video.setAttribute('aria-label',name)
- if(id==='whale'){
+ const pair={whale:'changan',changan:'whale'}[id]
+ if(pair){
   document.body.classList.add('nightFilm')
-  $('#category').textContent='西安　 /　 城市幻想　 ·　 00:45'
+  $('#category').textContent='西安双片　 /　 '+kind+'　 ·　 00:'+time
   const chapters=$('.chapters')
+  const cues=id==='whale'
+   ? [[0,'云海'],[11.4,'钟楼'],[24.85,'灯河'],[32.68,'望月']]
+   : [[0,'城墙'],[8,'穿城'],[12,'钟楼'],[24,'月影']]
+  chapters.replaceChildren(...cues.map(([at,label])=>{
+   const button=document.createElement('button')
+   button.dataset.at=at
+   const stamp=document.createElement('small')
+   stamp.textContent='00:'+String(Math.round(at)).padStart(2,'0')
+   button.append(label,stamp)
+   return button
+  }))
   chapters.hidden=false
   const markers=Array.from(chapters.children)
   function update(){
@@ -215,7 +228,8 @@ if($('#cards')){
  const bili=window.createBiliPlayer?.($('.viewer'),$('#routeToggle'))
  if(bili)bili.open(id,name,original,()=>player.close())
  else original(false)
- $('#next').href='?film='+films[(i+1)%films.length][0]
+ $('#next').href='?film='+(pair||films[(i+1)%films.length][0])
+ if(pair)$('#next').textContent=films.find(f=>f[0]===pair)[1]+' →'
 }
 const brief=$('#brief')
 const wechat=$('#wechat'), wechatDialog=$('#wechatDialog')
