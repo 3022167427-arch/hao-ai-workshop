@@ -185,6 +185,16 @@ if($('#cards')){
  $('#next').href='?film='+films[(i+1)%films.length][0]
 }
 const brief=$('#brief')
+const wechat=$('#wechat'), wechatDialog=$('#wechatDialog')
+if(wechat&&wechatDialog?.showModal){
+ wechat.setAttribute('aria-haspopup','dialog')
+ wechat.onclick=e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
+  e.preventDefault()
+  wechatDialog.showModal()
+ }
+ wechatDialog.onclick=e=>{if(e.target===wechatDialog)wechatDialog.close()}
+}
 if(brief)brief.onclick=async()=>{
  const outline=['项目名称：','产品或品牌：','想拍的内容：','发布平台：','成片时长：','期望交付时间：'].join('\n')
  try{await navigator.clipboard.writeText(outline);brief.textContent='已复制项目需求模板'}catch{prompt('请复制项目需求模板',outline)}

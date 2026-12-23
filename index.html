@@ -10,7 +10,7 @@
 <link rel="icon" href="assets/portfolio/mark.png">
 <link rel="preload" as="image" href="assets/cinematic/whale-800.webp" media="(max-width: 720px)" fetchpriority="high">
 <link rel="preload" as="image" href="assets/cinematic/whale-1200.webp" media="(min-width: 721px)" fetchpriority="high">
-<link rel="stylesheet" href="assets/home.css?v=sea2">
+<link rel="stylesheet" href="assets/home.css?v=contact1">
 </head>
 <body>
 <header>
@@ -60,9 +60,27 @@
 <div id="cards"></div>
 </section>
 </main>
-<footer id="contact"><small>常铭传媒　 /　 项目合作</small><h2>聊聊你的下一部片子。</h2>
-<p>从一个想法开始。把需求发给与你对接的常铭团队成员。</p>
-<button class="pill" id="brief">复制项目需求模板　↗</button>
+<footer id="contact">
+<div class="contact-grid">
+ <div class="contact-info">
+  <small>常铭传媒　 /　 项目合作</small>
+  <h2>聊聊你的下一部片子。</h2>
+  <p>扫码添加商务微信，告诉我们你想拍什么、在哪里发布、什么时候需要成片。</p>
+  <button type="button" class="pill" id="brief" aria-live="polite">复制项目需求模板</button>
+ </div>
+ <a id="wechat" href="assets/portfolio/wechat-qr.jpg" aria-label="放大常铭传媒商务微信二维码">
+  <img class="wechat-code" src="assets/portfolio/wechat-qr.jpg" width="660" height="669" loading="lazy" decoding="async" alt="常铭传媒商务微信二维码">
+  <span>商务微信 <span class="zoom-label">点击放大 ↗</span></span>
+ </a>
+</div>
 <div class="line"><span>© 常铭传媒　CHANGMING</span><a href="#">回到顶部 ↑</a></div></footer>
-<script src="assets/home.js?v=sea2"></script>
+<dialog id="wechatDialog" aria-labelledby="wechatTitle" aria-describedby="wechatHint">
+ <div class="wechat-panel">
+  <form method="dialog"><h2 id="wechatTitle">常铭传媒 · 商务微信</h2><button aria-label="关闭二维码" autofocus>×</button></form>
+  <img class="wechat-code" src="assets/portfolio/wechat-qr.jpg" width="660" height="669" loading="lazy" alt="常铭传媒商务微信二维码大图">
+  <p id="wechatHint">微信扫一扫，或在微信内长按图片识别</p>
+  <a href="assets/portfolio/wechat-qr.jpg" download="常铭传媒-商务微信.jpg">保存二维码 ↓</a>
+ </div>
+</dialog>
+<script src="assets/home.js?v=contact1"></script>
 </body></html>

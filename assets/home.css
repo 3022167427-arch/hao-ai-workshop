@@ -71,7 +71,32 @@ h2{font-size:clamp(34px,4vw,72px)}.sectionTitle{margin-bottom:48px}#works .secti
 .entry div{flex:1}.entry h3{font-size:clamp(22px,2.65vw,48px);margin-top:6px;transition:translate .4s}.entry b{font-size:22px;font-weight:400}
 footer h2{margin:20px 0}p{color:var(--muted);line-height:1.95}
 .pill{display:inline-flex;padding:13px 22px;border-radius:33px;background:var(--paper);color:#101010;font-size:14px;font-weight:600}
-footer .pill{margin:28px 0 80px}.line{border-top:1px solid #ffffff20;padding-top:24px}
+.line{border-top:1px solid #ffffff20;padding-top:24px}
+.contact-grid{display:flex;align-items:center;justify-content:space-between;gap:36px;margin-bottom:clamp(42px,6vw,88px)}
+.contact-info p{max-width:32em;text-wrap:pretty}
+footer .pill{margin-top:26px}
+#wechat{flex:none;display:block;border-radius:14px}
+.wechat-code{display:block;box-sizing:content-box;width:200px;height:200px;padding:12px;background:white;border-radius:14px;-webkit-touch-callout:default}
+#wechat>span,#wechatDialog form{display:flex;align-items:center;justify-content:space-between}
+#wechat>span{font-size:14px;margin-top:14px}
+.zoom-label{font-size:12px;color:var(--muted)}
+#wechat:is(:hover,:focus-visible) .zoom-label,#wechatDialog a{color:#e8a375}
+#wechatDialog{width:min(378px,92vw);max-width:none;max-height:92vh;max-height:92dvh;border:1px solid #ffffff24;border-radius:20px;background:#141619;color:var(--paper);padding:0;overscroll-behavior:contain}
+#wechatDialog::backdrop{background:#050608d9}
+html:has(#wechatDialog[open]){overflow:hidden}
+.wechat-panel{padding:12px 11px 14px;text-align:center}
+#wechatDialog form{margin:0 0 10px 12px}
+#wechatDialog h2{font-size:16px;letter-spacing:0}
+#wechatDialog button{font-size:26px;width:44px;border-radius:50%}
+#wechatDialog .wechat-code{width:min(330px,calc(92vw - 48px),50vh);height:auto;aspect-ratio:1;object-fit:fill;margin:auto}
+#wechatDialog p{margin-top:16px;font-size:13px;line-height:1.6}
+#wechatDialog a{display:inline-flex;align-items:center;min-height:44px;font-size:14px}
+@media(max-width:720px){
+ .contact-grid{flex-direction:column;text-align:center;gap:28px}
+ .contact-info h2{font-size:clamp(25px,7.8vw,34px);margin:14px 0}
+ .contact-info p{font-size:14px;max-width:24em;line-height:1.8;text-wrap:balance}
+ footer .pill{margin-top:18px}
+}
 footer{padding-bottom:calc(28px + var(--safe))}
 
 
