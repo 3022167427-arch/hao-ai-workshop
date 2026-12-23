@@ -1,10 +1,15 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>影像选集 · 常铭传媒</title><link rel="stylesheet" href="../assets/home.css?v=changan1"><link rel="icon" href="../assets/portfolio/mark.png"><style>.viewer.bili-active :is(video,#quality,#status),#routeToggle[hidden]{display:none}.viewer iframe{display:block;width:100%;aspect-ratio:9/16;border:0;border-radius:12px;background:#08090b}#routeToggle{font-size:12px;color:inherit;white-space:nowrap}</style></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>影像选集 · 常铭传媒</title><link rel="stylesheet" href="../assets/home.css?v=changan1"><link rel="icon" href="../assets/portfolio/mark.png"><link rel="preconnect" href="https://player.bilibili.com"><style>
+.viewer.bili-active :is(video,#quality,#status),#routeToggle[hidden],.chapterHint{display:none}
+.viewer iframe{display:block;width:100%;aspect-ratio:9/16;border:0;border-radius:12px;background:#08090b}
+#routeToggle{font-size:12px;color:inherit;white-space:nowrap}
+.nightFilm .bili-active .chapterHint{display:block;font-size:12px;color:#d1d5da}
+</style></head>
 <body><header><a class="logo" href="../"><img src="../assets/portfolio/mark.png" alt="">常铭传媒</a><nav><a href="../#works">作品</a><a href="../comics/">放映室</a><a href="../#contact">合作 ↗</a></nav></header>
 <main class="detail">
  <div class="viewer">
   <video controls playsinline preload="metadata"></video>
-  <div class="qualityLine"><button id="routeToggle" hidden></button><button id="quality">流畅 ⇄</button><span id="status" role="status"></span></div>
+  <div class="qualityLine"><button id="routeToggle" hidden></button><span class="chapterHint">选章节将切到原版</span><button id="quality">流畅 ⇄</button><span id="status" role="status"></span></div>
  </div>
  <section>
   <small id="category"></small><h1></h1><p id="story"></p>
@@ -12,4 +17,4 @@
   <div class="actions"><a href="../index.html#works">← 返回选集</a><a class="pill" id="next">下一部 →</a></div>
  </section>
 </main>
-<script src="../assets/stream/player.js?v=sea2"></script><script src="../assets/stream/bilibili.js?v=b2"></script><script src="../assets/home.js?v=xian2"></script></body></html>
+<script src="../assets/stream/player.js?v=sea2"></script><script src="../assets/stream/bilibili.js?v=xianbili1"></script><script src="../assets/home.js?v=xianbili1"></script></body></html>

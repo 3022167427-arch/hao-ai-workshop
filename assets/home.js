@@ -195,6 +195,11 @@ if($('#cards')){
  video.poster='../assets/portfolio/'+id+'.jpg'
  video.setAttribute('aria-label',name)
  const pair={whale:'changan',changan:'whale'}[id]
+ const player=createStream(video,$('#quality'),$('#status'))
+ const original=(play,time=0)=>player.open(id,'../assets/portfolio/'+id+'.mp4',play,time)
+ const bili=window.createBiliPlayer?.($('.viewer'),$('#routeToggle'))
+ if(bili)bili.open(id,name,original,()=>player.close())
+ else original(false)
  if(pair){
   document.body.classList.add('nightFilm')
   $('#category').textContent='西安双片　 /　 '+kind+'　 ·　 00:'+time
@@ -213,21 +218,20 @@ if($('#cards')){
   chapters.hidden=false
   const markers=Array.from(chapters.children)
   function update(){
-   const active=markers.filter(el=>Number(el.dataset.at)<=video.currentTime).pop()
+   const active=!bili?.active&&markers.filter(el=>Number(el.dataset.at)<=video.currentTime).pop()
    markers.forEach(el=>el.setAttribute('aria-pressed',String(el===active)))
   }
   markers.forEach(el=>el.onclick=()=>{
-   video.currentTime=Number(el.dataset.at)
+   const time=Number(el.dataset.at)
+   // 跨域播放器不能直接定位。先卸载嵌入页，再从原版指定时间起播。
+   if(bili?.active)return bili.openOriginalAt(time)
+   video.currentTime=time
    video.play().catch(()=>{$('#status').textContent='轻触播放'})
   })
   video.addEventListener('timeupdate',update)
+  video.addEventListener('emptied',update)
   update()
  }
- const player=createStream($('video'),$('#quality'),$('#status'))
- const original=play=>player.open(id,'../assets/portfolio/'+id+'.mp4',play)
- const bili=window.createBiliPlayer?.($('.viewer'),$('#routeToggle'))
- if(bili)bili.open(id,name,original,()=>player.close())
- else original(false)
  $('#next').href='?film='+(pair||films[(i+1)%films.length][0])
  if(pair)$('#next').textContent=films.find(f=>f[0]===pair)[1]+' →'
 }
